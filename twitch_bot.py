@@ -17,6 +17,7 @@ STREAMERS = [
     "vei",
     "sodapoppin",
     "summit1g",
+    "vulpeshd",
 ]
 
 STATE_FILE = "live_state.txt"
