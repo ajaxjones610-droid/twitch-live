@@ -1,4 +1,3 @@
 summit1g
-gothamchess
-timthetatman
 ludwig
+timthetatman
