@@ -1,4 +1,3 @@
 summit1g
-vulpeshd
-novaaokami
 bajiru_en
+vulpeshd
