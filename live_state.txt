@@ -1,5 +1,4 @@
-ludwig
-sodapoppin
 vulpeshd
 summit1g
 bajiru_en
+ludwig
