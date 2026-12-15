@@ -5,6 +5,10 @@ import requests
 CLIENT_ID = os.environ.get("TWITCH_CLIENT_ID")
 CLIENT_SECRET = os.environ.get("TWITCH_CLIENT_SECRET")
 WEBHOOK_URL = os.environ.get("WEBHOOK_URL")
+MINER_DISPATCH_TOKEN = os.environ.get("MINER_DISPATCH_TOKEN")
+
+MINER_REPO = "ajaxjones610-droid/bajiru-minrs"
+MINER_WORKFLOW = "bajiru.yml"
 
 # List of streamers to track
 STREAMERS = [
@@ -18,6 +22,7 @@ STREAMERS = [
     "sodapoppin",
     "summit1g",
     "vulpeshd",
+    "disguisedtoast",
 ]
 
 STATE_FILE = "live_state.txt"
@@ -40,7 +45,6 @@ def calculate_uptime(started_at_str):
   if not started_at_str:
     return "Just started"
   try:
-    # Twitch API returns UTC time like '2026-10-15T02:30:00Z'
     start_time = datetime.fromisoformat(
         started_at_str.replace("Z", "+00:00")
     )
@@ -56,6 +60,25 @@ def calculate_uptime(started_at_str):
     return f"{minutes}m"
   except Exception:
     return "Just started"
+
+
+def trigger_bajiru_miner():
+  """Triggers the GitHub Actions workflow in bajiru-minrs."""
+  if not MINER_DISPATCH_TOKEN:
+    print("Warning: MINER_DISPATCH_TOKEN not set; skipping miner trigger.")
+    return
+
+  url = f"https://api.github.com/repos/{MINER_REPO}/actions/workflows/{MINER_WORKFLOW}/dispatches"
+  headers = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": f"Bearer {MINER_DISPATCH_TOKEN}",
+      "X-GitHub-Api-Version": "2022-11-28",
+  }
+  res = requests.post(url, headers=headers, json={"ref": "main"})
+  if res.status_code == 204:
+    print("Successfully triggered Bajiru miner workflow on GitHub.")
+  else:
+    print(f"Failed to trigger miner ({res.status_code}): {res.text}")
 
 
 def main():
@@ -102,8 +125,6 @@ def main():
           "{height}", "720"
       )
 
-      # Build Payload:
-      # 'content' is outside the embed (shows up on phone notifications)
       payload = {
           "content": f"🔴 **{name}** is live on Twitch!",
           "embeds": [{
@@ -123,6 +144,10 @@ def main():
       print(
           f"Notification sent for {name} (Uptime: {uptime}) with thumbnail"
       )
+
+      # Start the 5-hour miner when bajiru_en goes live
+      if name.lower() == "bajiru_en":
+        trigger_bajiru_miner()
 
   # Save current live state
   with open(STATE_FILE, "w") as f:
