@@ -10,7 +10,7 @@ MINER_DISPATCH_TOKEN = os.environ.get("MINER_DISPATCH_TOKEN")
 MINER_REPO = "ajaxjones610-droid/bajiru-minrs"
 MINER_WORKFLOW = "bajiru.yml"
 
-# List of streamers to track
+# List of streamers to track (13 total)
 STREAMERS = [
     "bajiru_en",
     "novaaokami",
@@ -23,6 +23,8 @@ STREAMERS = [
     "summit1g",
     "vulpeshd",
     "disguisedtoast",
+    "baycon_",
+    "stevesuptic",
 ]
 
 STATE_FILE = "live_state.txt"
@@ -62,8 +64,8 @@ def calculate_uptime(started_at_str):
     return "Just started"
 
 
-def trigger_bajiru_miner():
-  """Triggers the GitHub Actions workflow in bajiru-minrs."""
+def trigger_miner(streamer_name, seconds):
+  """Triggers the GitHub Actions workflow for a specific streamer and duration."""
   if not MINER_DISPATCH_TOKEN:
     print("Warning: MINER_DISPATCH_TOKEN not set; skipping miner trigger.")
     return
@@ -74,11 +76,21 @@ def trigger_bajiru_miner():
       "Authorization": f"Bearer {MINER_DISPATCH_TOKEN}",
       "X-GitHub-Api-Version": "2022-11-28",
   }
-  res = requests.post(url, headers=headers, json={"ref": "main"})
+  body = {
+      "ref": "main",
+      "inputs": {
+          "streamer": streamer_name.lower(),
+          "seconds": str(seconds),
+      },
+  }
+  res = requests.post(url, headers=headers, json=body)
   if res.status_code == 204:
-    print("Successfully triggered Bajiru miner workflow on GitHub.")
+    print(f"Triggered miner for {streamer_name} ({seconds}s).")
   else:
-    print(f"Failed to trigger miner ({res.status_code}): {res.text}")
+    print(
+        f"Failed to trigger miner for {streamer_name} ({res.status_code}):"
+        f" {res.text}"
+    )
 
 
 def main():
@@ -145,9 +157,10 @@ def main():
           f"Notification sent for {name} (Uptime: {uptime}) with thumbnail"
       )
 
-      # Start the 5-hour miner when bajiru_en goes live
       if name.lower() == "bajiru_en":
-        trigger_bajiru_miner()
+        trigger_miner("bajiru_en", 18000)  # 5 hours
+      else:
+        trigger_miner(name.lower(), 900)  # 15 mins (ensures 10-min watch streak registers)
 
   # Save current live state
   with open(STATE_FILE, "w") as f:
