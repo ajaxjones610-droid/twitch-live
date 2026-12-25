@@ -25,6 +25,12 @@ STREAMERS = [
     "disguisedtoast",
     "baycon_",
     "stevesuptic",
+    "supertf",
+    "pge4",
+    "sugarfree",
+    "jojothamofo",
+    "feinberg",
+    "iitztimmy"
 ]
 
 STATE_FILE = "live_state.txt"
