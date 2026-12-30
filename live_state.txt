@@ -1,7 +1,7 @@
-baycon_
-feinberg
-summit1g
-gothamchess
-bajiru_en
-stevesuptic
 ludwig
+gothamchess
+stevesuptic
+baycon_
+summit1g
+bajiru_en
+feinberg
