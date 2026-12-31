@@ -1,6 +1,5 @@
 pge4
 feinberg
-sodapoppin
-ludwig
 summit1g
 sugarfree
+sodapoppin
